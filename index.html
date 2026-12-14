@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code & Config Secret Guardian — حارس الأسرار البرمجية (DevSecOps Edition v2.0)</title>
+  <!-- Google Fonts: Cairo for Arabic UI & JetBrains Mono for Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Print / PDF Report Styling */
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        color: #0f172a !important;
+      }
+      table { font-size: 11px !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#090f1d] dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Notifications Container (No alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- ==================== HEADER & NAVIGATION ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#0d1526]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-teal-500/20 text-white shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 9-7 10-3.5-1-7-5-7-10V7l7-4z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l2 2 3.5-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
+            <span>حارس الأسرار البرمجية</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/30">DevSecOps v2.0</span>
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Code &amp; Config Secret Guardian</p>
+        </div>
+      </div>
+
+      <!-- Mode Indicator & Theme Toggle -->
+      <div class="flex items-center gap-2.5">
+        <span id="header-mode-badge" class="hidden md:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>الفحص المحلي (100% داخل المتصفح)</span>
+        </span>
+        <button id="theme-toggle" type="button" title="تبديل المظهر الفاتح/الداكن" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 6 Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav class="flex gap-1.5 overflow-x-auto pb-2.5 pt-1" role="tablist">
+        <button data-tab="scanner" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-teal-600 text-white shadow-md shadow-teal-600/20">
+          <span>🔍</span><span>الفحص</span>
+          <span id="nav-findings-badge" class="hidden text-[11px] px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-mono">0</span>
+        </button>
+        <button data-tab="diff" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>🪄</span><span>عارض المقارنة والإصلاح</span>
+        </button>
+        <button data-tab="rules" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>🛡️</span><span>القواعد والتجاهل</span>
+        </button>
+        <button data-tab="devsecops" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>⚙️</span><span>أدوات DevSecOps</span>
+        </button>
+        <button data-tab="history" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>📈</span><span>السجل والتحليلات</span>
+        </button>
+        <button data-tab="settings" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>🔌</span><span>الإعدادات والربط</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: SCANNER & RESULTS ==================== -->
+    <section id="tab-scanner" class="tab-panel space-y-6">
+      <!-- Hero + One-Click Demo -->
+      <div class="bg-gradient-to-l from-slate-900 via-[#111c33] to-teal-950 text-white rounded-2xl p-5 sm:p-6 border border-slate-800 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 no-print">
+        <div class="space-y-1.5">
+          <h2 class="text-lg sm:text-2xl font-extrabold">🛡️ اكتشف الأسرار والمفاتيح البرمجية قبل نشر مشروعك</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+            افحص ملفاتك المحلية، مجلد مشروعك، الكود المباشر، أو أي مستودع عام على GitHub باستخدام 22+ قاعدة كشف ومحرك Shannon Entropy مع إصلاح تلقائي وتصدير SARIF.
+          </p>
+        </div>
+        <button id="btn-run-demo" type="button" class="shrink-0 w-full md:w-auto px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+          <span>⚡</span>
+          <span>تجربة مشروع تجريبي مصاب</span>
+        </button>
+      </div>
+
+      <!-- Input Methods Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 no-print">
+        <!-- Left: Files, Folder & GitHub Repo -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Drag & Drop + Pickers -->
+          <div class="bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-base font-extrabold mb-3 flex items-center gap-2"><span>📁</span><span>رفع ملفات أو مجلد المشروع</span></h3>
+            <div id="drop-zone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-500 rounded-2xl p-6 text-center transition bg-slate-50/70 dark:bg-slate-900/40">
+              <p class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-1">اسحب وأفلت الملفات هنا</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">يتم تجاهل الصور والملفات الثنائية و <span class="font-mono">node_modules</span> و <span class="font-mono">.git</span> والملفات &gt; 2MB تلقائياً</p>
+              <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <label for="input-files" class="cursor-pointer px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-teal-600/20 transition inline-flex items-center gap-1.5">
+                  <span>📄</span><span>اختيار ملفات</span>
+                </label>
+                <input id="input-files" type="file" multiple class="hidden" />
+
+                <label for="input-folder" class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 transition inline-flex items-center gap-1.5">
+                  <span>📂</span><span>اختيار مجلد مشروع</span>
+                </label>
+                <input id="input-folder" type="file" webkitdirectory directory multiple class="hidden" />
+              </div>
+            </div>
+
+            <!-- Selected Files List -->
+            <div class="mt-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-400">الملفات المختارة (<span id="selected-files-count">0</span>)</span>
+                <button id="btn-clear-files" type="button" class="text-xs font-bold text-rose-500 hover:underline hidden">مسح القائمة</button>
+              </div>
+              <div id="selected-files-list" class="max-h-40 overflow-y-auto space-y-1.5">
+                <p class="text-xs text-slate-500 dark:text-slate-400 text-center py-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200/70 dark:border-slate-800">لم يتم إضافة ملفات بعد.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Public GitHub Repo Scanner -->
+          <div class="bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold flex items-center gap-2"><span>🐙</span><span>فحص مستودع GitHub عام مباشرة</span></h3>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="github-url-input" type="url" dir="ltr" placeholder="https://github.com/owner/repo" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <button id="btn-scan-github" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-cyan-600 hover:bg-slate-800 dark:hover:bg-cyan-500 text-white text-xs sm:text-sm font-bold transition shrink-0">
+                🔍 فحص المستودع
+              </button>
+            </div>
+            <!-- GitHub Progress Bar -->
+            <div id="github-progress-wrap" class="hidden space-y-1.5 pt-1">
+              <div class="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
+                <span id="github-progress-text">جاري الاتصال بـ GitHub API...</span>
+                <span id="github-progress-pct" class="font-mono">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="github-progress-bar" class="h-full bg-gradient-to-l from-teal-500 to-cyan-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Direct Code Paste -->
+        <div class="lg:col-span-5">
+          <div class="bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm h-full flex flex-col">
+            <h3 class="text-base font-extrabold mb-3 flex items-center gap-2"><span>📝</span><span>لصق كود مباشر للفحص</span></h3>
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">اسم الملف</label>
+                <input id="paste-filename" type="text" value="config.py" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">قالب سريع</label>
+                <select id="paste-lang-preset" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="config.py">Python (config.py)</option>
+                  <option value="app.js">JavaScript (app.js)</option>
+                  <option value=".env">Env (.env)</option>
+                  <option value="appsettings.json">JSON (appsettings.json)</option>
+                  <option value="deploy.yml">YAML (deploy.yml)</option>
+                </select>
+              </div>
+            </div>
+            <textarea id="paste-code" dir="ltr" rows="10" class="flex-1 w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500 resize-y" placeholder='# الصق الكود هنا، مثال:
+DB_PASSWORD = "SuperSecretPassword123"
+AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"
+TEST_KEY = "AKIAIOSFODNN7EXAMPLE" # guardian:ignore'></textarea>
+            <button id="btn-start-scan" type="button" class="mt-4 w-full py-3 rounded-xl bg-gradient-to-l from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white font-extrabold text-sm shadow-lg shadow-teal-600/25 transition flex items-center justify-center gap-2">
+              <span>🚀</span><span>بدء الفحص الأمني الآن</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== RESULTS DASHBOARD ==================== -->
+      <div id="results-section" class="hidden space-y-5 pt-2">
+        <!-- Print Header -->
+        <div class="hidden print-only border-b pb-3 mb-4">
+          <h1 class="text-2xl font-extrabold">تقرير الفحص الأمني — Code &amp; Config Secret Guardian v2.0</h1>
+          <p id="print-meta" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+
+        <!-- Risk Score + 4 KPI Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 bg-white dark:bg-[#111c33] print-card rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-4">
+            <div>
+              <p class="text-xs font-bold text-slate-500 dark:text-slate-400">مؤشر الخطورة الأمنية</p>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="kpi-risk-score" class="text-4xl font-extrabold font-mono">0</span>
+                <span class="text-xs text-slate-400 font-mono">/ 100</span>
+              </div>
+              <div class="mt-2">
+                <span id="kpi-risk-grade" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500">آمن (A+)</span>
+              </div>
+            </div>
+            <div class="relative w-20 h-20 shrink-0">
+              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-slate-200 dark:text-slate-800" stroke="currentColor" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path id="risk-ring" class="text-emerald-500 transition-all duration-700" stroke="currentColor" stroke-width="3.5" stroke-dasharray="0, 100" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="bg-white dark:bg-[#111c33] print-card rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-center">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">الملفات المفحوصة</span>
+              <span id="kpi-files" class="text-3xl font-extrabold font-mono mt-1">0</span>
+            </div>
+            <div class="bg-white dark:bg-[#111c33] print-card rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-center">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي التسريبات</span>
+              <span id="kpi-total" class="text-3xl font-extrabold font-mono mt-1 text-amber-500">0</span>
+            </div>
+            <div class="bg-white dark:bg-[#111c33] print-card rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-center">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">حرج / مرتفع</span>
+              <span id="kpi-crit-high" class="text-3xl font-extrabold font-mono mt-1 text-rose-500">0</span>
+            </div>
+            <div class="bg-white dark:bg-[#111c33] print-card rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-center">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">سطور متجاهلة</span>
+              <span id="kpi-ignored" class="text-3xl font-extrabold font-mono mt-1 text-cyan-500">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar: Filters, Mask Toggle, Exports -->
+        <div class="bg-white dark:bg-[#111c33] rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+            <input id="filter-search" type="text" placeholder="بحث بالملف أو نوع التسريب..." class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <select id="filter-severity" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold">
+              <option value="all">كل المستويات</option>
+              <option value="critical">حرج (Critical)</option>
+              <option value="high">مرتفع (High)</option>
+              <option value="medium">متوسط (Medium)</option>
+              <option value="low">منخفض (Low)</option>
+            </select>
+            <select id="filter-file" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-mono max-w-[180px]">
+              <option value="all">كل الملفات</option>
+            </select>
+            <button id="btn-toggle-mask-all" type="button" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition">
+              👁️ إظهار الأسرار
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="switchTab('diff')" type="button" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition">🪄 الإصلاح التلقائي</button>
+            <button id="btn-export-csv" type="button" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition">📥 CSV</button>
+            <button id="btn-export-json" type="button" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition">📥 JSON</button>
+            <button id="btn-export-sarif" type="button" class="px-3 py-2 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold transition">🛡️ SARIF</button>
+            <button id="btn-export-pdf" type="button" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition">🖨️ PDF</button>
+          </div>
+        </div>
+
+        <!-- Findings Table -->
+        <div class="bg-white dark:bg-[#111c33] print-card rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-xs font-extrabold text-slate-500 dark:text-slate-400">
+                  <th class="py-3 px-4">الملف والسطر</th>
+                  <th class="py-3 px-4">نوع التسريب</th>
+                  <th class="py-3 px-4">الخطورة</th>
+                  <th class="py-3 px-4">القيمة المكتشفة</th>
+                  <th class="py-3 px-4 no-print">إجراءات سريعة</th>
+                </tr>
+              </thead>
+              <tbody id="findings-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DIFF VIEWER & AUTO-FIX ==================== -->
+    <section id="tab-diff" class="tab-panel hidden space-y-5">
+      <div id="diff-empty" class="bg-white dark:bg-[#111c33] rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800">
+        <div class="text-5xl mb-3">🪄</div>
+        <h3 class="text-lg font-extrabold mb-1">لا توجد ملفات مصابة للمقارنة حالياً</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">قم بتشغيل فحص أولاً من تبويب "الفحص" أو جرّب المشروع التجريبي المصاب.</p>
+        <button onclick="switchTab('scanner')" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold">العودة للفحص</button>
+      </div>
+
+      <div id="diff-content" class="hidden space-y-5">
+        <!-- File Selector & Actions -->
+        <div class="bg-white dark:bg-[#111c33] rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <label for="diff-file-select" class="text-xs sm:text-sm font-extrabold">الملف المصاب:</label>
+            <select id="diff-file-select" dir="ltr" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-mono font-bold"></select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-copy-fixed" type="button" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition">📋 نسخ الكود المنقّح</button>
+            <button id="btn-download-fixed" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">📥 تحميل الملف المنقّح</button>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Diff Panels -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-[#111c33] rounded-2xl border border-rose-500/30 overflow-hidden flex flex-col">
+            <div class="px-4 py-2.5 bg-rose-500/10 border-b border-rose-500/20 text-xs font-extrabold text-rose-600 dark:text-rose-400 flex items-center justify-between">
+              <span>❌ الكود الأصلي (قبل الإصلاح)</span>
+              <span class="font-mono text-[11px]">Original</span>
+            </div>
+            <div id="diff-original-code" dir="ltr" class="p-3 bg-slate-950 text-slate-200 text-xs font-mono overflow-x-auto max-h-[420px] overflow-y-auto leading-6"></div>
+          </div>
+
+          <div class="bg-white dark:bg-[#111c33] rounded-2xl border border-emerald-500/30 overflow-hidden flex flex-col">
+            <div class="px-4 py-2.5 bg-emerald-500/10 border-b border-emerald-500/20 text-xs font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center justify-between">
+              <span>✅ الكود المنقّح (بعد الإصلاح التلقائي)</span>
+              <span class="font-mono text-[11px]">Auto-Fixed</span>
+            </div>
+            <div id="diff-fixed-code" dir="ltr" class="p-3 bg-slate-950 text-slate-200 text-xs font-mono overflow-x-auto max-h-[420px] overflow-y-auto leading-6"></div>
+          </div>
+        </div>
+
+        <!-- Auto-Generated .env.example -->
+        <div class="bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-teal-600 dark:text-teal-400">📄 ملف المتغيرات البيئية المولّد تلقائياً (.env.example)</h3>
+            <div class="flex gap-2">
+              <button id="btn-copy-env" type="button" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold">📋 نسخ</button>
+              <button id="btn-download-env" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold">📥 تحميل .env.example</button>
+            </div>
+          </div>
+          <pre id="env-example-output" dir="ltr" class="p-4 rounded-xl bg-slate-950 text-emerald-300 text-xs font-mono overflow-x-auto max-h-56 border border-slate-800"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CUSTOM RULES & ALLOWLIST ==================== -->
+    <section id="tab-rules" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Add Custom Regex Rule + Live Tester -->
+        <div class="lg:col-span-6 bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+          <h2 class="text-base sm:text-lg font-extrabold">➕ إضافة قاعدة Regex مخصصة</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">اسم القاعدة</label>
+              <input id="custom-rule-name" type="text" placeholder="مثال: مفتاح شركتنا الداخلي" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">مستوى الخطورة</label>
+              <select id="custom-rule-severity" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold">
+                <option value="critical">حرج (Critical)</option>
+                <option value="high" selected>مرتفع (High)</option>
+                <option value="medium">متوسط (Medium)</option>
+                <option value="low">منخفض (Low)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">نمط Regex (بدون / /)</label>
+            <input id="custom-rule-regex" type="text" dir="ltr" placeholder="MYCORP_[A-Z0-9]{16}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الوصف / التوصية</label>
+            <input id="custom-rule-desc" type="text" placeholder="انقل هذا المفتاح إلى متغيرات البيئة فوراً." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm" />
+          </div>
+          <!-- Live Regex Tester -->
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
+            <label class="block text-xs font-extrabold text-cyan-600 dark:text-cyan-400">🧪 اختبار حي للنمط (Live Regex Tester)</label>
+            <input id="custom-rule-test-input" type="text" dir="ltr" placeholder="اكتب نصاً هنا لاختبار هل يطابق النمط..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+            <div id="custom-rule-test-result" class="text-xs font-bold text-slate-500">اكتب النمط ونص الاختبار للتحقق الفوري.</div>
+          </div>
+          <button id="btn-save-custom-rule" type="button" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm transition">💾 حفظ القاعدة المخصصة</button>
+        </div>
+
+        <!-- Allowlist / .guardianignore Manager -->
+        <div class="lg:col-span-6 bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">🚫 قائمة التجاهل (Allowlist / .guardianignore)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">أضف قيماً وهمية أو أسماء ملفات اختبارية (مثل <span class="font-mono">mock_data.json</span> أو <span class="font-mono">EXAMPLE</span>) لتجاهلها أثناء الفحص.</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="allowlist-input" type="text" dir="ltr" placeholder="مثال: mock_data.json أو dummy_secret" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+            <button id="btn-add-allowlist" type="button" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shrink-0">➕ إضافة</button>
+          </div>
+          <div id="allowlist-items" class="flex-1 overflow-y-auto max-h-64 space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- All Built-in & Custom Rules Grid -->
+      <div class="bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold">📋 جميع قواعد الكشف (<span id="rules-count-badge">0</span>)</h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400">يمكنك تفعيل أو تعطيل أي قاعدة فوراً</span>
+        </div>
+        <div id="rules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DEVSECOPS GENERATORS ==================== -->
+    <section id="tab-devsecops" class="tab-panel hidden space-y-6">
+      <!-- Git Pre-commit Hook Generator -->
+      <div class="bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold">🪝 مولّد Git Pre-commit Hook</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">يمنع تنفيذ <span class="font-mono">git commit</span> تلقائياً إذا اكتشف أي سر من القواعد المفعّلة حالياً قبل رفع الكود.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-copy-hook" type="button" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold">📋 نسخ السكريبت</button>
+            <button id="btn-download-hook" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold">📥 تحميل pre-commit</button>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-teal-500/10 border border-teal-500/20 text-xs leading-relaxed">
+          <strong>طريقة التفعيل في مشروعك:</strong> احفظ الملف داخل المسار <code dir="ltr" class="font-mono font-bold">.git/hooks/pre-commit</code> ثم نفّذ الأمر <code dir="ltr" class="font-mono font-bold">chmod +x .git/hooks/pre-commit</code> (على Linux/macOS/Git Bash).
+        </div>
+        <pre id="precommit-output" dir="ltr" class="p-4 rounded-xl bg-slate-950 text-emerald-300 text-xs font-mono overflow-x-auto max-h-72 border border-slate-800"></pre>
+      </div>
+
+      <!-- GitHub Actions YAML Generator -->
+      <div class="bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold">🤖 مولّد GitHub Actions CI/CD Workflow</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ملف جاهز يوضع في <span class="font-mono">.github/workflows/secret-guardian.yml</span> لفحص المشروع تلقائياً مع كل Push أو Pull Request.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-copy-gha" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">📋 نسخ YAML</button>
+            <button id="btn-download-gha" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold">📥 تحميل secret-guardian.yml</button>
+          </div>
+        </div>
+        <pre id="gha-output" dir="ltr" class="p-4 rounded-xl bg-slate-950 text-sky-300 text-xs font-mono overflow-x-auto max-h-72 border border-slate-800"></pre>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: HISTORY & SECURITY TREND CHART ==================== -->
+    <section id="tab-history" class="tab-panel hidden space-y-6">
+      <!-- Security Trend Chart (SVG) -->
+      <div class="bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold">📈 مخطط تطور الأمان (Security Trend Chart)</h2>
+          <div class="flex items-center gap-4 text-xs font-bold">
+            <span class="text-rose-500">● مؤشر الخطورة (0-100)</span>
+            <span class="text-cyan-500">● عدد التسريبات</span>
+          </div>
+        </div>
+        <div id="trend-chart-container" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <!-- Past Scans Table -->
+      <div class="bg-white dark:bg-[#111c33] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold">🕒 سجل الفحوصات المحفوظة</h3>
+          <button id="btn-clear-history" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/20 text-xs font-bold transition">🗑️ مسح السجل</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-3 px-4">التاريخ والوقت</th>
+                <th class="py-3 px-4">المصدر</th>
+                <th class="py-3 px-4">الملفات</th>
+                <th class="py-3 px-4">التسريبات</th>
+                <th class="py-3 px-4">حرج/مرتفع</th>
+                <th class="py-3 px-4">الخطورة</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: SETTINGS & API ==================== -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <!-- Engine Settings -->
+      <div class="bg-white dark:bg-[#111c33] rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-5">
+        <h2 class="text-lg font-extrabold">🎛️ إعدادات محرك الفحص</h2>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="font-bold text-sm">كاشف الإنتروبي العشوائي (Shannon Entropy Detector)</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">يكتشف المفاتيح العشوائية غير المعروفة (طول ≥ 20 حرف) داخل علامات التنصيص.</p>
+          </div>
+          <input id="setting-entropy-toggle" type="checkbox" checked class="w-5 h-5 accent-teal-600" />
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex justify-between text-sm font-bold">
+            <span>عتبة الإنتروبي (Entropy Threshold)</span>
+            <span id="entropy-slider-val" class="font-mono text-teal-500">4.2</span>
+          </div>
+          <input id="setting-entropy-threshold" type="range" min="3.5" max="5.2" step="0.1" value="4.2" class="w-full accent-teal-600" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>3.5 (حساسية أعلى)</span>
+            <span>4.2 (موصى به)</span>
+            <span>5.2 (صرامة أعلى)</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="font-bold text-sm">دعم تعليق التجاهل المباشر (<code class="font-mono text-teal-500">guardian:ignore</code>)</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">تجاهل أي سطر برمجي يحتوي على التعليق <span class="font-mono">guardian:ignore</span> لتقليل الإنذارات الكاذبة.</p>
+          </div>
+          <input id="setting-inline-ignore" type="checkbox" checked class="w-5 h-5 accent-teal-600" />
+        </div>
+      </div>
+
+      <!-- FastAPI Backend Integration -->
+      <div class="bg-white dark:bg-[#111c33] rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+        <h2 class="text-lg font-extrabold">🔌 الربط الاختياري مع باك إند FastAPI</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label id="mode-card-local" class="cursor-pointer p-4 rounded-xl border-2 border-teal-500 bg-teal-500/5 flex items-start gap-3">
+            <input type="radio" name="scan-mode" value="local" checked class="mt-1 accent-teal-600" />
+            <div>
+              <div class="font-bold text-sm">الوضع المحلي (Browser Local Mode)</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">يعمل 100% داخل المتصفح بدون خادم ويدعم الرفع على GitHub Pages وNetlify.</p>
+            </div>
+          </label>
+          <label id="mode-card-backend" class="cursor-pointer p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 flex items-start gap-3">
+            <input type="radio" name="scan-mode" value="backend" class="mt-1 accent-teal-600" />
+            <div>
+              <div class="font-bold text-sm">وضع الخادم (FastAPI Backend)</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">يرسل الملفات إلى خادم Python FastAPI عبر <span class="font-mono">POST /api/scan/files</span>.</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <input id="api-base-url" type="url" dir="ltr" value="http://127.0.0.1:8000" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-mono" />
+          <button id="btn-test-api" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold transition shrink-0">⚡ اختبار الاتصال (/health)</button>
+        </div>
+        <div id="api-status-box" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== REVOCATION PLAYBOOK MODAL ==================== -->
+  <div id="playbook-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-[#111c33] border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="playbook-title" class="text-base font-extrabold">🚨 دليل الإلغاء الفوري</h3>
+        <button id="btn-close-playbook" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-500 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <ol id="playbook-steps" class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></ol>
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800">
+          <a id="playbook-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">🔗 فتح صفحة إلغاء المفتاح الرسمية</a>
+          <button id="btn-close-playbook-2" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    Code &amp; Config Secret Guardian — حارس الأسرار البرمجية (DevSecOps Edition v2.0) • جاهز للاستضافة المباشرة
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. BUILT-IN DETECTION RULES (22 Rules + Revocation Playbooks)
+     *************************************************************************/
+    const BUILTIN_RULES = [
+      { id: 'aws_access', name: 'مفتاح وصول AWS (Access Key)', severity: 'critical', pattern: '\\bAKIA[0-9A-Z]{16}\\b', flags: 'g', playbook: 'aws' },
+      { id: 'aws_secret', name: 'المفتاح السري لـ AWS (Secret Key)', severity: 'critical', pattern: '\\b(?:aws_secret_access_key|aws_secret_key)\\b\\s*[:=]\\s*["\'`]([A-Za-z0-9/+=]{32,})["\'`]', flags: 'gi', capture: 1, playbook: 'aws' },
+      { id: 'github_pat', name: 'رمز وصول GitHub (PAT)', severity: 'critical', pattern: '\\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b', flags: 'g', playbook: 'github' },
+      { id: 'gitlab_pat', name: 'رمز وصول GitLab (PAT)', severity: 'critical', pattern: '\\bglpat-[A-Za-z0-9\\-_]{20,}\\b', flags: 'g', playbook: 'gitlab' },
+      { id: 'stripe_key', name: 'مفتاح Stripe السري', severity: 'critical', pattern: '\\bsk_(?:live|test)_[A-Za-z0-9]{16,}\\b', flags: 'g', playbook: 'stripe' },
+      { id: 'openai_key', name: 'مفتاح OpenAI API', severity: 'critical', pattern: '\\bsk-(?:proj-)?[A-Za-z0-9_\\-]{24,}\\b', flags: 'g', playbook: 'openai' },
+      { id: 'private_key', name: 'مفتاح خاص (Private Key Block)', severity: 'critical', pattern: '-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----', flags: 'g', playbook: 'generic' },
+      { id: 'db_uri', name: 'رابط قاعدة بيانات ببيانات دخول', severity: 'critical', pattern: '\\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\\+srv)?|redis|amqp):\\/\\/[^:\\s/]+:[^@\\s/]+@[^\\s"\'`]+', flags: 'gi', playbook: 'database' },
+      { id: 'google_api', name: 'مفتاح Google / Firebase API', severity: 'high', pattern: '\\bAIza[0-9A-Za-z\\-_]{35}\\b', flags: 'g', playbook: 'google' },
+      { id: 'slack_token', name: 'رمز Slack (Bot / User Token)', severity: 'high', pattern: '\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b', flags: 'g', playbook: 'slack' },
+      { id: 'twilio_key', name: 'مفتاح Twilio API', severity: 'high', pattern: '\\bSK[0-9a-fA-F]{32}\\b', flags: 'g', playbook: 'generic' },
+      { id: 'sendgrid_key', name: 'مفتاح SendGrid API', severity: 'high', pattern: '\\bSG\\.[A-Za-z0-9_\\-]{16,}\\.[A-Za-z0-9_\\-]{16,}\\b', flags: 'g', playbook: 'generic' },
+      { id: 'telegram_bot', name: 'رمز بوت Telegram', severity: 'high', pattern: '\\b\\d{8,10}:[A-Za-z0-9_\\-]{35}\\b', flags: 'g', playbook: 'generic' },
+      { id: 'generic_password', name: 'كلمة مرور مكتوبة في الكود', severity: 'high', pattern: '\\b(?:password|passwd|pwd|db_pass|db_password|admin_password)\\b\\s*[:=]\\s*["\'`]?([^"\'`\\s\\r\\n#]{4,})["\'`]?', flags: 'gi', capture: 1, playbook: 'generic' },
+      { id: 'generic_secret', name: 'مفتاح سري (Secret Key)', severity: 'high', pattern: '\\b(?:secret|secret_key|app_secret|client_secret|jwt_secret)\\b\\s*[:=]\\s*["\'`]?([^"\'`\\s\\r\\n#]{6,})["\'`]?', flags: 'gi', capture: 1, playbook: 'generic' },
+      { id: 'generic_apikey', name: 'مفتاح API عام', severity: 'high', pattern: '\\b(?:api_key|apikey|api-key|x_api_key|access_key)\\b\\s*[:=]\\s*["\'`]?([^"\'`\\s\\r\\n#]{8,})["\'`]?', flags: 'gi', capture: 1, playbook: 'generic' },
+      { id: 'generic_token', name: 'رمز وصول (Access / Auth Token)', severity: 'high', pattern: '\\b(?:access_token|auth_token|refresh_token|private_token)\\b\\s*[:=]\\s*["\'`]?([^"\'`\\s\\r\\n#]{8,})["\'`]?', flags: 'gi', capture: 1, playbook: 'generic' },
+      { id: 'jwt_token', name: 'رمز JWT مكشوف', severity: 'medium', pattern: '\\beyJ[A-Za-z0-9_\\-]{8,}\\.[A-Za-z0-9_\\-]{8,}\\.[A-Za-z0-9_\\-]{8,}\\b', flags: 'g', playbook: 'generic' },
+      { id: 'bearer_token', name: 'ترويسة Bearer Token ثابتة', severity: 'medium', pattern: '\\bBearer\\s+[A-Za-z0-9\\-._~+/]{16,}=*', flags: 'g', playbook: 'generic' },
+      { id: 'smtp_pass', name: 'كلمة مرور بريد SMTP', severity: 'medium', pattern: '\\b(?:smtp_pass|smtp_password|mail_password)\\b\\s*[:=]\\s*["\'`]?([^"\'`\\s\\r\\n#]{4,})["\'`]?', flags: 'gi', capture: 1, playbook: 'generic' },
+      { id: 'ip_creds', name: 'عنوان IP داخلي مع بيانات اتصال', severity: 'medium', pattern: '\\b(?:10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|192\\.168\\.\\d{1,3}\\.\\d{1,3}|172\\.(?:1[6-9]|2\\d|3[0-1])\\.\\d{1,3}\\.\\d{1,3}):\\d{2,5}\\b', flags: 'g', playbook: 'generic' },
+      { id: 'debug_flag', name: 'تفعيل وضع التطوير (DEBUG = True)', severity: 'low', pattern: '\\bDEBUG\\s*[:=]\\s*(?:True|true|1)\\b', flags: 'g', playbook: 'generic' }
+    ];
+
+    const PLAYBOOKS = {
+      aws: {
+        title: 'دليل إلغاء مفاتيح AWS IAM',
+        url: 'https://console.aws.amazon.com/iam/home#/security_credentials',
+        steps: [
+          'سجّل الدخول إلى AWS Management Console وانتقل إلى خدمة IAM.',
+          'اختر المستخدم المرتبط بالمفتاح ثم تبويب Security credentials.',
+          'قم بتعطيل (Deactivate) ثم حذف (Delete) مفتاح Access Key المكشوف فوراً.',
+          'راجع سجلات CloudTrail للتأكد من عدم وجود نشاط غير مصرح به.'
+        ]
+      },
+      github: {
+        title: 'دليل إلغاء رمز GitHub PAT',
+        url: 'https://github.com/settings/tokens',
+        steps: [
+          'انتقل إلى إعدادات حسابك في GitHub ثم Developer settings > Personal access tokens.',
+          'ابحث عن الرمز المكشوف واضغط على زر Delete / Revoke فوراً.',
+          'أنشئ رمزاً جديداً بأقل صلاحيات مطلوبة واحفظه داخل GitHub Secrets أو .env.'
+        ]
+      },
+      gitlab: {
+        title: 'دليل إلغاء رمز GitLab PAT',
+        url: 'https://gitlab.com/-/user_settings/personal_access_tokens',
+        steps: [
+          'افتح إعدادات المستخدم في GitLab ثم Access Tokens.',
+          'اضغط Revoke بجانب الرمز المكشوف فوراً وأنشئ رمزاً بديلاً.'
+        ]
+      },
+      stripe: {
+        title: 'دليل تدوير مفتاح Stripe السري',
+        url: 'https://dashboard.stripe.com/apikeys',
+        steps: [
+          'افتح Stripe Dashboard وانتقل إلى Developers > API keys.',
+          'اضغط على خيار Roll key بجانب المفتاح السري لتوليد مفتاح جديد وإبطال القديم.',
+          'حدّث المفتاح في متغيرات البيئة على الخادم فقط.'
+        ]
+      },
+      openai: {
+        title: 'دليل إلغاء مفتاح OpenAI API',
+        url: 'https://platform.openai.com/api-keys',
+        steps: [
+          'سجّل الدخول إلى OpenAI Platform وانتقل إلى API Keys.',
+          'احذف المفتاح المكشوف فوراً وراجع صفحة Usage للتأكد من عدم استهلاك الرصيد.',
+          'أنشئ مفتاحاً جديداً واحفظه في OPENAI_API_KEY.'
+        ]
+      },
+      google: {
+        title: 'دليل تقييد وإلغاء مفتاح Google / Firebase',
+        url: 'https://console.cloud.google.com/apis/credentials',
+        steps: [
+          'افتح Google Cloud Console ثم APIs & Services > Credentials.',
+          'احذف المفتاح أو قم بتدويره (Regenerate key) وفعّل قيود HTTP Referrer أو IP.'
+        ]
+      },
+      slack: {
+        title: 'دليل إلغاء رمز Slack Token',
+        url: 'https://api.slack.com/apps',
+        steps: [
+          'افتح Slack API Apps واختر التطبيق المعني.',
+          'من قائمة OAuth & Permissions اضغط Revoke Token وأعد تثبيت التطبيق.'
+        ]
+      },
+      database: {
+        title: 'دليل تأمين بيانات قاعدة البيانات',
+        url: 'https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password',
+        steps: [
+          'قم بتغيير كلمة مرور مستخدم قاعدة البيانات فوراً عبر لوحة التحكم أو SQL.',
+          'انقل رابط الاتصال بالكامل إلى متغير بيئة DATABASE_URL.',
+          'تأكد من تقييد الوصول لقاعدة البيانات عبر Firewall / Security Group.'
+        ]
+      },
+      generic: {
+        title: 'دليل الإلغاء والتأمين العام',
+        url: 'https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning',
+        steps: [
+          'قم بتغيير أو إلغاء كلمة المرور أو المفتاح المكشوف من الخدمة المالكة له فوراً.',
+          'أزل القيمة السرية من الكود واستبدلها بقراءة من متغيرات البيئة (.env).',
+          'أضف ملف .env إلى .gitignore وتأكد من تنظيف تاريخ Git إذا تم رفعه مسبقاً.'
+        ]
+      }
+    };
+
+    const SKIP_EXTENSIONS = /\.(png|jpe?g|gif|webp|ico|svg|pdf|zip|7z|rar|tar|gz|exe|dll|so|dylib|mp4|mp3|wav|woff2?|ttf|otf|class|pyc|lock|min\.js|min\.css)$/i;
+    const SKIP_PATHS = /(?:^|\/)(?:node_modules|\.git|dist|build|__pycache__|\.venv|venv|vendor)\//i;
+    const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+
+    /*************************************************************************
+     * 2. STATE & PERSISTENCE (localStorage)
+     *************************************************************************/
+    const state = {
+      files: [],
+      scannedFilesMap: {},
+      findings: [],
+      ignoredCount: 0,
+      scannedFilesCount: 0,
+      riskScore: 0,
+      lastSource: 'فحص محلي',
+      maskAll: true,
+      rules: [],
+      allowlist: [],
+      history: [],
+      settings: {
+        entropyEnabled: true,
+        entropyThreshold: 4.2,
+        inlineIgnore: true,
+        mode: 'local',
+        apiBaseUrl: 'http://127.0.0.1:8000'
+      }
+    };
+
+    function loadPersistedData() {
+      // Theme
+      if (localStorage.getItem('sg2_theme') === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+      // Rules (Built-in + Custom)
+      const savedCustom = JSON.parse(localStorage.getItem('sg2_custom_rules') || '[]');
+      const disabledIds = new Set(JSON.parse(localStorage.getItem('sg2_disabled_rules') || '[]'));
+      state.rules = [
+        ...BUILTIN_RULES.map(r => ({ ...r, custom: false, enabled: !disabledIds.has(r.id) })),
+        ...savedCustom.map(r => ({ ...r, custom: true, enabled: !disabledIds.has(r.id) }))
+      ];
+      // Allowlist
+      state.allowlist = JSON.parse(localStorage.getItem('sg2_allowlist') || '["EXAMPLE_KEY_DO_NOT_USE"]');
+      // History
+      state.history = JSON.parse(localStorage.getItem('sg2_history') || '[]');
+      // Settings
+      const savedSettings = JSON.parse(localStorage.getItem('sg2_settings') || 'null');
+      if (savedSettings) Object.assign(state.settings, savedSettings);
+    }
+
+    function saveRulesState() {
+      const custom = state.rules.filter(r => r.custom);
+      const disabled = state.rules.filter(r => !r.enabled).map(r => r.id);
+      localStorage.setItem('sg2_custom_rules', JSON.stringify(custom));
+      localStorage.setItem('sg2_disabled_rules', JSON.stringify(disabled));
+      updateDevSecOpsGenerators();
+    }
+
+    function saveAllowlist() {
+      localStorage.setItem('sg2_allowlist', JSON.stringify(state.allowlist));
+    }
+
+    function saveSettings() {
+      localStorage.setItem('sg2_settings', JSON.stringify(state.settings));
+    }
+
+    /*************************************************************************
+     * 3. HELPERS (Toast, Escape, Clipboard, Entropy, Risk)
+     *************************************************************************/
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        error: 'bg-rose-600 text-white border-rose-400',
+        warning: 'bg-amber-500 text-slate-950 border-amber-300',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function copyToClipboard(text, msg = 'تم النسخ بنجاح') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg, 'success');
+      } catch {
+        showToast('تعذر النسخ تلقائياً.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function maskSecret(val) {
+      const s = String(val || '');
+      if (s.length <= 8) return '••••••';
+      return s.slice(0, 4) + '••••••' + s.slice(-4);
+    }
+
+    function calculateEntropy(str) {
+      if (!str) return 0;
+      const freq = {};
+      for (const ch of str) freq[ch] = (freq[ch] || 0) + 1;
+      let ent = 0;
+      for (const ch in freq) {
+        const p = freq[ch] / str.length;
+        ent -= p * Math.log2(p);
+      }
+      return ent;
+    }
+
+    function getSeverityMeta(sev) {
+      const m = {
+        critical: { label: 'حرج', cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30', sarif: 'error' },
+        high: { label: 'مرتفع', cls: 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30', sarif: 'error' },
+        medium: { label: 'متوسط', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30', sarif: 'warning' },
+        low: { label: 'منخفض', cls: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30', sarif: 'note' }
+      };
+      return m[sev] || m.medium;
+    }
+
+    /*************************************************************************
+     * 4. NAVIGATION & THEME
+     *************************************************************************/
+    window.switchTab = function(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-teal-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-md', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('dark:text-slate-300', !active);
+      });
+      if (tabName === 'history') renderTrendChart();
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('sg2_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    document.getElementById('paste-lang-preset').addEventListener('change', (e) => {
+      document.getElementById('paste-filename').value = e.target.value;
+    });
+
+    /*************************************************************************
+     * 5. FILE UPLOAD, DRAG & DROP, GITHUB SCANNER & DEMO
+     *************************************************************************/
+    async function addBrowserFiles(fileList) {
+      let added = 0, skipped = 0;
+      for (const file of fileList) {
+        const path = file.webkitRelativePath || file.name;
+        if (SKIP_PATHS.test(path) || SKIP_EXTENSIONS.test(file.name) || file.size > MAX_FILE_SIZE) {
+          skipped++;
+          continue;
+        }
+        try {
+          const content = await file.text();
+          const idx = state.files.findIndex(f => f.name === path);
+          const item = { name: path, size: file.size, content };
+          if (idx >= 0) state.files[idx] = item; else state.files.push(item);
+          added++;
+        } catch { skipped++; }
+      }
+      renderSelectedFiles();
+      if (added) showToast(`تمت إضافة ${added} ملف للفحص.`, 'success');
+      if (skipped) showToast(`تم تجاهل ${skipped} ملف (ثنائي أو كبير أو node_modules).`, 'warning');
+    }
+
+    function renderSelectedFiles() {
+      const list = document.getElementById('selected-files-list');
+      document.getElementById('selected-files-count').textContent = state.files.length;
+      document.getElementById('btn-clear-files').classList.toggle('hidden', state.files.length === 0);
+      if (!state.files.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200/70 dark:border-slate-800">لم يتم إضافة ملفات بعد.</p>`;
+        return;
+      }
+      list.innerHTML = state.files.map((f, i) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <span class="text-xs font-mono truncate" dir="ltr">📄 ${escapeHtml(f.name)}</span>
+          <button type="button" onclick="removeFile(${i})" class="w-6 h-6 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-bold">×</button>
+        </div>
+      `).join('');
+    }
+
+    window.removeFile = function(i) { state.files.splice(i, 1); renderSelectedFiles(); };
+    document.getElementById('input-files').addEventListener('change', e => { if (e.target.files.length) addBrowserFiles(e.target.files); e.target.value = ''; });
+    document.getElementById('input-folder').addEventListener('change', e => { if (e.target.files.length) addBrowserFiles(e.target.files); e.target.value = ''; });
+    document.getElementById('btn-clear-files').addEventListener('click', () => { state.files = []; renderSelectedFiles(); });
+
+    const dropZone = document.getElementById('drop-zone');
+    ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('border-teal-500', 'bg-teal-500/5'); }));
+    ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('border-teal-500', 'bg-teal-500/5'); }));
+    dropZone.addEventListener('drop', e => { if (e.dataTransfer.files?.length) addBrowserFiles(e.dataTransfer.files); });
+
+    // Public GitHub Repo Scanner
+    document.getElementById('btn-scan-github').addEventListener('click', async () => {
+      const rawUrl = document.getElementById('github-url-input').value.trim();
+      const match = rawUrl.match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
+      if (!match) return showToast('يرجى إدخال رابط GitHub صحيح مثل: https://github.com/owner/repo', 'warning');
+
+      const owner = match[1];
+      const repo = match[2].replace(/\.git$/, '');
+      const wrap = document.getElementById('github-progress-wrap');
+      const bar = document.getElementById('github-progress-bar');
+      const txt = document.getElementById('github-progress-text');
+      const pct = document.getElementById('github-progress-pct');
+
+      wrap.classList.remove('hidden');
+      bar.style.width = '10%'; pct.textContent = '10%';
+      txt.textContent = `جاري جلب معلومات المستودع ${owner}/${repo}...`;
+
+      try {
+        const repoRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
+        if (repoRes.status === 404) throw new Error('المستودع غير موجود أو خاص (Private).');
+        if (repoRes.status === 403) throw new Error('تم تجاوز حد طلبات GitHub API المجاني، حاول بعد قليل.');
+        if (!repoRes.ok) throw new Error(`خطأ من GitHub API (${repoRes.status})`);
+        const repoData = await repoRes.json();
+        const branch = repoData.default_branch || 'main';
+
+        bar.style.width = '25%'; pct.textContent = '25%';
+        txt.textContent = `جاري قراءة شجرة الملفات (الفرع: ${branch})...`;
+
+        const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`);
+        if (!treeRes.ok) throw new Error('تعذر جلب شجرة الملفات من المستودع.');
+        const treeData = await treeRes.json();
+
+        const candidates = (treeData.tree || [])
+          .filter(n => n.type === 'blob' && (!n.size || n.size < MAX_FILE_SIZE) && !SKIP_PATHS.test(n.path) && !SKIP_EXTENSIONS.test(n.path))
+          .slice(0, 35);
+
+        if (!candidates.length) throw new Error('لم يتم العثور على ملفات نصية قابلة للفحص في المستودع.');
+
+        const fetchedFiles = [];
+        for (let i = 0; i < candidates.length; i++) {
+          const fileNode = candidates[i];
+          const progress = 25 + Math.round(((i + 1) / candidates.length) * 75);
+          bar.style.width = `${progress}%`; pct.textContent = `${progress}%`;
+          txt.textContent = `جاري فحص (${i + 1}/${candidates.length}): ${fileNode.path}`;
+          try {
+            const rawRes = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${fileNode.path}`);
+            if (rawRes.ok) {
+              const content = await rawRes.text();
+              fetchedFiles.push({ name: fileNode.path, size: content.length, content });
+            }
+          } catch { /* skip single file error */ }
+        }
+
+        await executeScan(fetchedFiles, `GitHub: ${owner}/${repo}`);
+        wrap.classList.add('hidden');
+      } catch (err) {
+        wrap.classList.add('hidden');
+        showToast(err.message || 'حدث خطأ أثناء فحص المستودع.', 'error');
+      }
+    });
+
+    // One-Click Demo (4 Realistic Files + guardian:ignore)
+    document.getElementById('btn-run-demo').addEventListener('click', async () => {
+      const demoFiles = [
+        {
+          name: 'config.py',
+          content: `# Backend Configuration (Demo)
+DEBUG = True
+AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"
+AWS_SECRET_ACCESS_KEY = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+DB_PASSWORD = "Admin@SuperSecret2026"
+FAKE_TEST_KEY = "AKIAIOSFODNN7EXAMPLE" # guardian:ignore
+CUSTOM_ENTROPY_TOKEN = "x9K!mP2$vL8#qR5@nZ4^wT7&yB1*cF6_hJ3"
+`
+        },
+        {
+          name: 'src/api.js',
+          content: `// Frontend / Node API Client
+const GITHUB_TOKEN = "ghp_1234567890abcdef1234567890abcdef1234";
+const STRIPE_KEY = "sk_live_51Nx92kLpQ8mRz4vT7wY2cF6hJ3";
+const JWT_DEMO = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+`
+        },
+        {
+          name: '.env.local',
+          content: `DATABASE_URL=postgresql://admin:P@ssw0rd99@db.example.com:5432/prod_db
+OPENAI_API_KEY=sk-proj-9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d
+`
+        },
+        {
+          name: 'deploy/k8s.yml',
+          content: `apiVersion: v1
+kind: Secret
+data:
+  tls_key: "-----BEGIN RSA PRIVATE KEY-----"
+  internal_host: "192.168.1.50:5432"
+`
+        }
+      ];
+      state.files = demoFiles.map(d => ({ name: d.name, size: d.content.length, content: d.content }));
+      renderSelectedFiles();
+      await executeScan(state.files, 'مشروع تجريبي مصاب (Demo)');
+    });
+
+    /*************************************************************************
+     * 6. SCANNING ENGINE (Regex + Entropy + Allowlist + Inline Ignore)
+     *************************************************************************/
+    function isAllowlisted(filename, value) {
+      const fnLower = filename.toLowerCase();
+      const valLower = String(value).toLowerCase();
+      return state.allowlist.some(entry => {
+        const e = entry.trim().toLowerCase();
+        return e && (fnLower.includes(e) || valLower.includes(e));
+      });
+    }
+
+    function scanFileLocally(filename, content) {
+      const findings = [];
+      let ignoredLines = 0;
+      const lines = content.split(/\r?\n/);
+
+      lines.forEach((line, idx) => {
+        const lineNum = idx + 1;
+        if (state.settings.inlineIgnore && /guardian:ignore/i.test(line)) {
+          ignoredLines++;
+          return;
+        }
+
+        const matchedOnLine = new Set();
+
+        for (const rule of state.rules) {
+          if (!rule.enabled) continue;
+          let re;
+          try { re = new RegExp(rule.pattern, rule.flags || 'g'); } catch { continue; }
+          let m;
+          while ((m = re.exec(line)) !== null) {
+            const val = rule.capture ? m[rule.capture] : m[0];
+            if (!val || val.length < 3) continue;
+            if (/^(?:process\.env|os\.getenv|os\.environ|\$\{|CHANGE_ME)/i.test(val)) continue;
+            if (isAllowlisted(filename, val)) { ignoredLines++; continue; }
+
+            matchedOnLine.add(val);
+            findings.push({
+              id: `${filename}:${lineNum}:${rule.id}:${m.index}`,
+              ruleId: rule.id,
+              file: filename,
+              line: lineNum,
+              type: rule.name,
+              severity: rule.severity,
+              value: val,
+              playbook: rule.playbook || 'generic'
+            });
+            if (m.index === re.lastIndex) re.lastIndex++;
+          }
+        }
+
+        // Shannon Entropy Detector
+        if (state.settings.entropyEnabled) {
+          const qRe = /["'`]([^"'`\r\n]{20,120})["'`]/g;
+          let qm;
+          while ((qm = qRe.exec(line)) !== null) {
+            const cand = qm[1];
+            if (/\s/.test(cand) || /^https?:\/\//i.test(cand) || /[\\/]/.test(cand) || matchedOnLine.has(cand)) continue;
+            if (isAllowlisted(filename, cand)) continue;
+            const ent = calculateEntropy(cand);
+            if (ent >= state.settings.entropyThreshold) {
+              findings.push({
+                id: `${filename}:${lineNum}:entropy:${qm.index}`,
+                ruleId: 'shannon_entropy',
+                file: filename,
+                line: lineNum,
+                type: `قيمة عالية العشوائية (Entropy: ${ent.toFixed(2)})`,
+                severity: 'medium',
+                value: cand,
+                playbook: 'generic'
+              });
+            }
+          }
+        }
+      });
+
+      return { findings, ignoredLines };
+    }
+
+    async function executeScan(filesToScan, sourceLabel = 'فحص محلي') {
+      if (!filesToScan.length) return showToast('يرجى اختيار ملفات أو لصق كود أولاً.', 'warning');
+
+      state.scannedFilesMap = {};
+      filesToScan.forEach(f => { state.scannedFilesMap[f.name] = f.content; });
+
+      let allFindings = [];
+      let totalIgnored = 0;
+
+      if (state.settings.mode === 'backend') {
+        try {
+          const fd = new FormData();
+          filesToScan.forEach(f => fd.append('files', new Blob([f.content], { type: 'text/plain' }), f.name));
+          const res = await fetch(`${state.settings.apiBaseUrl.replace(/\/$/, '')}/api/scan/files`, { method: 'POST', body: fd });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          allFindings = (data.findings || []).map((x, i) => ({
+            id: `api-${i}`, ruleId: x.rule_id || 'api', file: x.file, line: x.line || 1,
+            type: x.type, severity: (x.severity || 'high').toLowerCase(), value: x.value || x.preview, playbook: 'generic'
+          }));
+        } catch (err) {
+          showToast(`تعذر الاتصال بالخادم (${err.message}) — تم التبديل للفحص المحلي.`, 'warning');
+          filesToScan.forEach(f => {
+            const r = scanFileLocally(f.name, f.content);
+            allFindings = allFindings.concat(r.findings);
+            totalIgnored += r.ignoredLines;
+          });
+        }
+      } else {
+        filesToScan.forEach(f => {
+          const r = scanFileLocally(f.name, f.content);
+          allFindings = allFindings.concat(r.findings);
+          totalIgnored += r.ignoredLines;
+        });
+      }
+
+      state.findings = allFindings;
+      state.ignoredCount = totalIgnored;
+      state.scannedFilesCount = filesToScan.length;
+      state.lastSource = sourceLabel;
+      state.riskScore = Math.min(100, allFindings.reduce((acc, f) => acc + ({ critical: 25, high: 15, medium: 8, low: 3 }[f.severity] || 5), 0));
+
+      recordHistory();
+      renderResultsDashboard();
+      renderDiffViewer();
+      showToast(`اكتمل الفحص! (${filesToScan.length} ملف • ${allFindings.length} تسريب)`, allFindings.length ? 'warning' : 'success');
+      document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.getElementById('btn-start-scan').addEventListener('click', () => {
+      const list = [...state.files];
+      const pasted = document.getElementById('paste-code').value.trim();
+      const fname = document.getElementById('paste-filename').value.trim() || 'pasted.txt';
+      if (pasted) list.push({ name: fname, size: pasted.length, content: pasted });
+      executeScan(list, list.length === 1 ? list[0].name : `فحص محلي (${list.length} ملف)`);
+    });
+
+    /*************************************************************************
+     * 7. RENDER RESULTS, PLAYBOOK & EXPORTS (CSV, JSON, SARIF, PDF)
+     *************************************************************************/
+    function renderResultsDashboard() {
+      document.getElementById('results-section').classList.remove('hidden');
+      document.getElementById('print-meta').textContent = `المصدر: ${state.lastSource} | التاريخ: ${new Date().toLocaleString('ar-EG')}`;
+
+      const badge = document.getElementById('nav-findings-badge');
+      badge.textContent = state.findings.length;
+      badge.classList.toggle('hidden', state.findings.length === 0);
+
+      const critHigh = state.findings.filter(f => f.severity === 'critical' || f.severity === 'high').length;
+      document.getElementById('kpi-files').textContent = state.scannedFilesCount;
+      document.getElementById('kpi-total').textContent = state.findings.length;
+      document.getElementById('kpi-crit-high').textContent = critHigh;
+      document.getElementById('kpi-ignored').textContent = state.ignoredCount;
+
+      // Risk Score & Grade
+      const s = state.riskScore;
+      document.getElementById('kpi-risk-score').textContent = s;
+      const ring = document.getElementById('risk-ring');
+      ring.setAttribute('stroke-dasharray', `${s}, 100`);
+      const grade = document.getElementById('kpi-risk-grade');
+      ring.classList.remove('text-emerald-500', 'text-amber-500', 'text-orange-500', 'text-rose-500');
+      if (s === 0) { ring.classList.add('text-emerald-500'); grade.className = 'inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500'; grade.textContent = 'آمن (A+)'; }
+      else if (s < 35) { ring.classList.add('text-amber-500'); grade.className = 'inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500/15 text-amber-500'; grade.textContent = 'متوسط (B)'; }
+      else if (s < 70) { ring.classList.add('text-orange-500'); grade.className = 'inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-orange-500/15 text-orange-500'; grade.textContent = 'خطر مرتفع (D)'; }
+      else { ring.classList.add('text-rose-500'); grade.className = 'inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-rose-500/15 text-rose-500'; grade.textContent = 'حرج جداً (F)'; }
+
+      // Populate file filter
+      const fileSel = document.getElementById('filter-file');
+      const uniqueFiles = [...new Set(state.findings.map(f => f.file))];
+      fileSel.innerHTML = `<option value="all">كل الملفات (${uniqueFiles.length})</option>` + uniqueFiles.map(fn => `<option value="${escapeHtml(fn)}">${escapeHtml(fn)}</option>`).join('');
+
+      renderFindingsTable();
+    }
+
+    function renderFindingsTable() {
+      const tbody = document.getElementById('findings-tbody');
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+      const sev = document.getElementById('filter-severity').value;
+      const fn = document.getElementById('filter-file').value;
+
+      const filtered = state.findings.filter(f =>
+        (sev === 'all' || f.severity === sev) &&
+        (fn === 'all' || f.file === fn) &&
+        (!q || f.file.toLowerCase().includes(q) || f.type.toLowerCase().includes(q))
+      );
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 font-bold">${state.findings.length ? 'لا توجد نتائج مطابقة للفلتر.' : '🎉 ممتاز! لم يتم اكتشاف أي تسريبات أمنية.'}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((f, i) => {
+        const meta = getSeverityMeta(f.severity);
+        const displayVal = state.maskAll ? maskSecret(f.value) : f.value;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-mono text-xs whitespace-nowrap" dir="ltr">
+              <div class="font-bold">${escapeHtml(f.file)}</div>
+              <div class="text-slate-400">Line ${f.line}</div>
+            </td>
+            <td class="py-3 px-4 font-bold">${escapeHtml(f.type)}</td>
+            <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${meta.cls}">${meta.label}</span></td>
+            <td class="py-3 px-4"><code dir="ltr" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 text-rose-600 dark:text-rose-400 text-xs font-mono break-all">${escapeHtml(displayVal)}</code></td>
+            <td class="py-3 px-4 whitespace-nowrap no-print">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openPlaybook('${f.playbook}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-600 dark:text-rose-400 hover:text-white text-[11px] font-bold transition">🚨 دليل الإلغاء</button>
+                <button type="button" onclick="quickAllowlist(${i})" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[11px] font-bold transition">🚫 تجاهل</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('filter-search').addEventListener('input', renderFindingsTable);
+    document.getElementById('filter-severity').addEventListener('change', renderFindingsTable);
+    document.getElementById('filter-file').addEventListener('change', renderFindingsTable);
+    document.getElementById('btn-toggle-mask-all').addEventListener('click', (e) => {
+      state.maskAll = !state.maskAll;
+      e.target.textContent = state.maskAll ? '👁️ إظهار الأسرار' : '🙈 إخفاء الأسرار';
+      renderFindingsTable();
+    });
+
+    window.openPlaybook = function(key) {
+      const pb = PLAYBOOKS[key] || PLAYBOOKS.generic;
+      document.getElementById('playbook-title').textContent = `🚨 ${pb.title}`;
+      document.getElementById('playbook-steps').innerHTML = pb.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('');
+      document.getElementById('playbook-link').href = pb.url;
+      document.getElementById('playbook-modal').classList.remove('hidden');
+    };
+    ['btn-close-playbook', 'btn-close-playbook-2'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('playbook-modal').classList.add('hidden')));
+
+    window.quickAllowlist = function(idx) {
+      const finding = state.findings[idx];
+      if (!finding) return;
+      if (!state.allowlist.includes(finding.value)) {
+        state.allowlist.push(finding.value);
+        saveAllowlist();
+        renderAllowlist();
+      }
+      state.findings = state.findings.filter(f => f.value !== finding.value);
+      state.ignoredCount++;
+      renderResultsDashboard();
+      renderDiffViewer();
+      showToast('تمت إضافة القيمة إلى قائمة التجاهل (Allowlist).', 'info');
+    };
+
+    // Exports
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [['الملف', 'السطر', 'النوع', 'الخطورة', 'القيمة المخفية'], ...state.findings.map(f => [f.file, f.line, f.type, getSeverityMeta(f.severity).label, maskSecret(f.value)])];
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      downloadTextFile(`secret-guardian-${Date.now()}.csv`, csv, 'text/csv;charset=utf-8');
+      showToast('تم تنزيل تقرير CSV بنجاح.', 'success');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const json = JSON.stringify({ tool: 'Code & Config Secret Guardian v2.0', source: state.lastSource, timestamp: new Date().toISOString(), riskScore: state.riskScore, findings: state.findings.map(f => ({ ...f, value: maskSecret(f.value) })) }, null, 2);
+      downloadTextFile(`secret-guardian-${Date.now()}.json`, json, 'application/json');
+      showToast('تم تنزيل تقرير JSON بنجاح.', 'success');
+    });
+
+    document.getElementById('btn-export-sarif').addEventListener('click', () => {
+      const sarif = {
+        version: '2.1.0',
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        runs: [{
+          tool: { driver: { name: 'Code & Config Secret Guardian', version: '2.0.0', informationUri: 'https://github.com' } },
+          results: state.findings.map(f => ({
+            ruleId: f.ruleId,
+            level: getSeverityMeta(f.severity).sarif,
+            message: { text: `${f.type} (${maskSecret(f.value)})` },
+            locations: [{ physicalLocation: { artifactLocation: { uri: f.file }, region: { startLine: f.line } } }]
+          }))
+        }]
+      };
+      downloadTextFile(`secret-guardian-${Date.now()}.sarif`, JSON.stringify(sarif, null, 2), 'application/sarif+json');
+      showToast('تم تصدير تقرير SARIF v2.1.0 المتوافق مع GitHub Security.', 'success');
+    });
+
+    document.getElementById('btn-export-pdf').addEventListener('click', () => window.print());
+
+    /*************************************************************************
+     * 8. SIDE-BY-SIDE DIFF VIEWER & AUTO-FIX
+     *************************************************************************/
+    let currentFixedCode = '';
+    let currentFixedFilename = '';
+
+    function makeEnvVarName(finding, index) {
+      if (finding.ruleId === 'aws_access') return 'AWS_ACCESS_KEY_ID';
+      if (finding.ruleId === 'aws_secret') return 'AWS_SECRET_ACCESS_KEY';
+      if (finding.ruleId === 'github_pat') return 'GITHUB_TOKEN';
+      if (finding.ruleId === 'stripe_key') return 'STRIPE_SECRET_KEY';
+      if (finding.ruleId === 'openai_key') return 'OPENAI_API_KEY';
+      if (finding.ruleId === 'db_uri') return 'DATABASE_URL';
+      return `SECRET_KEY_${index + 1}`;
+    }
+
+    function renderDiffViewer() {
+      const affectedFiles = [...new Set(state.findings.map(f => f.file))];
+      const hasFiles = affectedFiles.length > 0;
+      document.getElementById('diff-empty').classList.toggle('hidden', hasFiles);
+      document.getElementById('diff-content').classList.toggle('hidden', !hasFiles);
+      if (!hasFiles) return;
+
+      // Build .env.example
+      const envMap = new Map();
+      const usedKeys = new Set();
+      const envLines = ['# Auto-generated by Code & Config Secret Guardian v2.0'];
+      state.findings.forEach((f, idx) => {
+        if (envMap.has(f.value)) return;
+        let key = makeEnvVarName(f, idx);
+        let n = 2;
+        while (usedKeys.has(key)) key = `${makeEnvVarName(f, idx)}_${n++}`;
+        usedKeys.add(key);
+        envMap.set(f.value, key);
+        envLines.push(`${key}=CHANGE_ME`);
+      });
+      document.getElementById('env-example-output').textContent = envLines.join('\n');
+
+      const sel = document.getElementById('diff-file-select');
+      sel.innerHTML = affectedFiles.map(fn => `<option value="${escapeHtml(fn)}">${escapeHtml(fn)}</option>`).join('');
+
+      function renderSelectedDiff() {
+        const fname = sel.value;
+        currentFixedFilename = fname;
+        const original = state.scannedFilesMap[fname] || '';
+        const origLines = original.split(/\r?\n/);
+        const fileFindings = state.findings.filter(f => f.file === fname);
+        const affectedLineNums = new Set(fileFindings.map(f => f.line));
+
+        const isPy = /\.py$/i.test(fname);
+        const isJs = /\.(js|ts|jsx|tsx)$/i.test(fname);
+        const isEnv = /\.env/i.test(fname);
+
+        const fixedLines = origLines.map((line, i) => {
+          const lineNum = i + 1;
+          if (!affectedLineNums.has(lineNum)) return line;
+          let updated = line;
+          fileFindings.filter(f => f.line === lineNum).forEach(f => {
+            const varName = envMap.get(f.value) || 'SECRET_VAR';
+            const rep = isEnv ? 'CHANGE_ME' : isPy ? `os.getenv("${varName}")` : isJs ? `process.env.${varName}` : `ENV["${varName}"]`;
+            updated = updated.split(`"${f.value}"`).join(rep).split(`'${f.value}'`).join(rep).split(f.value).join(rep);
+          });
+          return updated;
+        });
+
+        currentFixedCode = (isPy && !original.includes('import os') ? 'import os\n' : '') + fixedLines.join('\n');
+
+        document.getElementById('diff-original-code').innerHTML = origLines.map((l, i) => {
+          const hit = affectedLineNums.has(i + 1);
+          return `<div class="px-2 ${hit ? 'bg-rose-500/20 text-rose-300 border-l-2 border-rose-500' : ''}"><span class="inline-block w-7 text-slate-500 select-none">${i + 1}</span>${escapeHtml(l)}</div>`;
+        }).join('');
+
+        document.getElementById('diff-fixed-code').innerHTML = fixedLines.map((l, i) => {
+          const hit = affectedLineNums.has(i + 1);
+          return `<div class="px-2 ${hit ? 'bg-emerald-500/20 text-emerald-300 border-l-2 border-emerald-500' : ''}"><span class="inline-block w-7 text-slate-500 select-none">${i + 1}</span>${escapeHtml(l)}</div>`;
+        }).join('');
+      }
+
+      sel.onchange = renderSelectedDiff;
+      renderSelectedDiff();
+    }
+
+    document.getElementById('btn-copy-fixed').addEventListener('click', () => copyToClipboard(currentFixedCode, 'تم نسخ الكود المنقّح.'));
+    document.getElementById('btn-download-fixed').addEventListener('click', () => downloadTextFile(`fixed_${currentFixedFilename.split('/').pop()}`, currentFixedCode));
+    document.getElementById('btn-copy-env').addEventListener('click', () => copyToClipboard(document.getElementById('env-example-output').textContent, 'تم نسخ .env.example'));
+    document.getElementById('btn-download-env').addEventListener('click', () => downloadTextFile('.env.example', document.getElementById('env-example-output').textContent));
+
+    /*************************************************************************
+     * 9. CUSTOM RULES, LIVE TESTER & ALLOWLIST
+     *************************************************************************/
+    function testCustomRegexLive() {
+      const pat = document.getElementById('custom-rule-regex').value.trim();
+      const sample = document.getElementById('custom-rule-test-input').value;
+      const out = document.getElementById('custom-rule-test-result');
+      if (!pat) { out.className = 'text-xs font-bold text-slate-500'; out.textContent = 'اكتب النمط ونص الاختبار للتحقق الفوري.'; return; }
+      try {
+        const re = new RegExp(pat, 'g');
+        if (!sample) { out.className = 'text-xs font-bold text-emerald-500'; out.textContent = '✅ نمط Regex سليم! اكتب نصاً للاختبار.'; return; }
+        const matches = sample.match(re);
+        if (matches) {
+          out.className = 'text-xs font-bold text-emerald-500';
+          out.textContent = `✅ تم التطابق (${matches.length}): ${matches[0]}`;
+        } else {
+          out.className = 'text-xs font-bold text-amber-500';
+          out.textContent = '⚠️ النمط سليم لكنه لا يطابق نص الاختبار.';
+        }
+      } catch (e) {
+        out.className = 'text-xs font-bold text-rose-500';
+        out.textContent = `❌ خطأ في صيغة Regex: ${e.message}`;
+      }
+    }
+    document.getElementById('custom-rule-regex').addEventListener('input', testCustomRegexLive);
+    document.getElementById('custom-rule-test-input').addEventListener('input', testCustomRegexLive);
+
+    document.getElementById('btn-save-custom-rule').addEventListener('click', () => {
+      const name = document.getElementById('custom-rule-name').value.trim();
+      const pattern = document.getElementById('custom-rule-regex').value.trim();
+      const severity = document.getElementById('custom-rule-severity').value;
+      if (!name || !pattern) return showToast('يرجى إدخال اسم القاعدة ونمط Regex.', 'warning');
+      try { new RegExp(pattern, 'g'); } catch { return showToast('صيغة Regex غير صحيحة!', 'error'); }
+
+      state.rules.unshift({ id: `custom_${Date.now()}`, name, pattern, flags: 'g', severity, custom: true, enabled: true, playbook: 'generic' });
+      saveRulesState();
+      renderRulesGrid();
+      document.getElementById('custom-rule-name').value = '';
+      document.getElementById('custom-rule-regex').value = '';
+      document.getElementById('custom-rule-test-input').value = '';
+      showToast('تمت إضافة القاعدة المخصصة وتفعيلها بنجاح.', 'success');
+    });
+
+    function renderRulesGrid() {
+      document.getElementById('rules-count-badge').textContent = state.rules.length;
+      document.getElementById('rules-grid').innerHTML = state.rules.map((r, i) => {
+        const meta = getSeverityMeta(r.severity);
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
+            <div class="space-y-1 min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(r.name)} ${r.custom ? '<span class="text-[10px] text-cyan-500">(مخصصة)</span>' : ''}</div>
+              <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full ${meta.cls}">${meta.label}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${r.custom ? `<button type="button" onclick="deleteCustomRule(${i})" class="text-rose-500 hover:text-rose-400 text-xs font-bold" title="حذف">🗑️</button>` : ''}
+              <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="toggleRule(${i}, this.checked)" class="w-4 h-4 accent-teal-600" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleRule = function(i, checked) { state.rules[i].enabled = checked; saveRulesState(); };
+    window.deleteCustomRule = function(i) { state.rules.splice(i, 1); saveRulesState(); renderRulesGrid(); showToast('تم حذف القاعدة المخصصة.', 'info'); };
+
+    function renderAllowlist() {
+      const box = document.getElementById('allowlist-items');
+      if (!state.allowlist.length) { box.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">القائمة فارغة.</p>`; return; }
+      box.innerHTML = state.allowlist.map((val, i) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <code dir="ltr" class="text-xs font-mono truncate">${escapeHtml(val)}</code>
+          <button type="button" onclick="removeAllowlist(${i})" class="text-rose-500 text-xs font-bold">✕</button>
+        </div>
+      `).join('');
+    }
+    document.getElementById('btn-add-allowlist').addEventListener('click', () => {
+      const val = document.getElementById('allowlist-input').value.trim();
+      if (!val) return;
+      if (!state.allowlist.includes(val)) { state.allowlist.push(val); saveAllowlist(); renderAllowlist(); }
+      document.getElementById('allowlist-input').value = '';
+      showToast('تمت الإضافة لقائمة التجاهل.', 'success');
+    });
+    window.removeAllowlist = function(i) { state.allowlist.splice(i, 1); saveAllowlist(); renderAllowlist(); };
+
+    /*************************************************************************
+     * 10. DEVSECOPS GENERATORS (Pre-commit Hook & GitHub Actions YAML)
+     *************************************************************************/
+    function updateDevSecOpsGenerators() {
+      const activePatterns = state.rules.filter(r => r.enabled).slice(0, 10).map(r => r.pattern.replace(/'/g, "'\\''"));
+      const hookScript = `#!/bin/sh
+# Code & Config Secret Guardian — Auto-Generated Git Pre-commit Hook
+echo "🛡️ Secret Guardian: Scanning staged files..."
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$STAGED_FILES" ] && exit 0
+
+PATTERNS='${activePatterns.join('|')}'
+FOUND=0
+for FILE in $STAGED_FILES; do
+  if [ -f "$FILE" ]; then
+    MATCH=$(grep -En "$PATTERNS" "$FILE" | grep -v "guardian:ignore")
+    if [ -n "$MATCH" ]; then
+      echo "🚨 Potential secret detected in $FILE:"
+      echo "$MATCH"
+      FOUND=1
+    fi
+  fi
+done
+
+if [ $FOUND -eq 1 ]; then
+  echo "❌ Commit blocked! Remove secrets or add '# guardian:ignore' for false positives."
+  exit 1
+fi
+echo "✅ No secrets found. Proceeding with commit."
+exit 0`;
+
+      const ghaYaml = `name: Secret Guardian Security Scan
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Secret Guardian Pattern Scan
+        run: |
+          echo "🛡️ Running Code & Config Secret Guardian..."
+          if grep -rnE "(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9_]{20,}|sk_live_[A-Za-z0-9]{16,}|-----BEGIN .*PRIVATE KEY-----)" . --exclude-dir=.git --exclude-dir=node_modules | grep -v "guardian:ignore"; then
+            echo "::error::Secrets detected in repository! Please revoke and move to GitHub Secrets."
+            exit 1
+          fi
+          echo "✅ Repository passed Secret Guardian scan."`;
+
+      document.getElementById('precommit-output').textContent = hookScript;
+      document.getElementById('gha-output').textContent = ghaYaml;
+    }
+
+    document.getElementById('btn-copy-hook').addEventListener('click', () => copyToClipboard(document.getElementById('precommit-output').textContent, 'تم نسخ سكريبت Pre-commit Hook'));
+    document.getElementById('btn-download-hook').addEventListener('click', () => downloadTextFile('pre-commit', document.getElementById('precommit-output').textContent));
+    document.getElementById('btn-copy-gha').addEventListener('click', () => copyToClipboard(document.getElementById('gha-output').textContent, 'تم نسخ ملف GitHub Actions YAML'));
+    document.getElementById('btn-download-gha').addEventListener('click', () => downloadTextFile('secret-guardian.yml', document.getElementById('gha-output').textContent));
+
+    /*************************************************************************
+     * 11. HISTORY & SVG SECURITY TREND CHART
+     *************************************************************************/
+    function recordHistory() {
+      const critHigh = state.findings.filter(f => f.severity === 'critical' || f.severity === 'high').length;
+      state.history.unshift({
+        date: new Date().toLocaleString('ar-EG'),
+        source: state.lastSource,
+        files: state.scannedFilesCount,
+        issues: state.findings.length,
+        critHigh,
+        risk: state.riskScore
+      });
+      if (state.history.length > 25) state.history.pop();
+      localStorage.setItem('sg2_history', JSON.stringify(state.history));
+      renderHistoryTable();
+      renderTrendChart();
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('history-tbody');
+      if (!state.history.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">لا يوجد سجل فحوصات بعد.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.history.map(h => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(h.date)}</td>
+          <td class="py-3 px-4 font-bold">${escapeHtml(h.source)}</td>
+          <td class="py-3 px-4 font-mono">${h.files}</td>
+          <td class="py-3 px-4 font-mono font-bold text-amber-500">${h.issues}</td>
+          <td class="py-3 px-4 font-mono font-bold text-rose-500">${h.critHigh}</td>
+          <td class="py-3 px-4 font-mono font-extrabold">${h.risk}/100</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTrendChart() {
+      const box = document.getElementById('trend-chart-container');
+      const data = [...state.history].reverse().slice(-10);
+      if (data.length < 2) {
+        box.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">قم بإجراء فحصين على الأقل لعرض مخطط تطور الأمان عبر الزمن.</p>`;
+        return;
+      }
+      const w = 680, h = 200, pad = 32;
+      const stepX = (w - pad * 2) / (data.length - 1);
+      const maxIssues = Math.max(10, ...data.map(d => d.issues));
+
+      const riskPts = data.map((d, i) => `${pad + i * stepX},${h - pad - (d.risk / 100) * (h - pad * 2)}`).join(' ');
+      const issuePts = data.map((d, i) => `${pad + i * stepX},${h - pad - (d.issues / maxIssues) * (h - pad * 2)}`).join(' ');
+
+      const circles = data.map((d, i) => {
+        const x = pad + i * stepX;
+        const yR = h - pad - (d.risk / 100) * (h - pad * 2);
+        const yI = h - pad - (d.issues / maxIssues) * (h - pad * 2);
+        return `
+          <circle cx="${x}" cy="${yR}" r="4" fill="#f43f5e"><title>الخطورة: ${d.risk}/100</title></circle>
+          <circle cx="${x}" cy="${yI}" r="4" fill="#06b6d4"><title>التسريبات: ${d.issues}</title></circle>
+          <text x="${x}" y="${h - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">#${i + 1}</text>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-52 min-w-[420px]">
+          <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#334155" stroke-width="1" />
+          <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#1e293b" stroke-dasharray="4" />
+          <polyline fill="none" stroke="#f43f5e" stroke-width="2.5" points="${riskPts}" />
+          <polyline fill="none" stroke="#06b6d4" stroke-width="2.5" points="${issuePts}" />
+          ${circles}
+        </svg>`;
+    }
+
+    document.getElementById('btn-clear-history').addEventListener('click', () => {
+      state.history = [];
+      localStorage.removeItem('sg2_history');
+      renderHistoryTable();
+      renderTrendChart();
+      showToast('تم مسح سجل الفحوصات.', 'info');
+    });
+
+    /*************************************************************************
+     * 12. SETTINGS & FASTAPI HEALTH CHECK
+     *************************************************************************/
+    function syncSettingsUI() {
+      document.getElementById('setting-entropy-toggle').checked = state.settings.entropyEnabled;
+      document.getElementById('setting-entropy-threshold').value = state.settings.entropyThreshold;
+      document.getElementById('entropy-slider-val').textContent = state.settings.entropyThreshold;
+      document.getElementById('setting-inline-ignore').checked = state.settings.inlineIgnore;
+      document.getElementById('api-base-url').value = state.settings.apiBaseUrl;
+    }
+
+    document.getElementById('setting-entropy-toggle').addEventListener('change', e => { state.settings.entropyEnabled = e.target.checked; saveSettings(); });
+    document.getElementById('setting-entropy-threshold').addEventListener('input', e => {
+      state.settings.entropyThreshold = parseFloat(e.target.value);
+      document.getElementById('entropy-slider-val').textContent = state.settings.entropyThreshold.toFixed(1);
+      saveSettings();
+    });
+    document.getElementById('setting-inline-ignore').addEventListener('change', e => { state.settings.inlineIgnore = e.target.checked; saveSettings(); });
+    document.getElementById('api-base-url').addEventListener('input', e => { state.settings.apiBaseUrl = e.target.value.trim() || 'http://127.0.0.1:8000'; saveSettings(); });
+
+    document.querySelectorAll('input[name="scan-mode"]').forEach(r => {
+      r.addEventListener('change', e => {
+        state.settings.mode = e.target.value;
+        saveSettings();
+        const isApi = state.settings.mode === 'backend';
+        document.getElementById('mode-card-local').classList.toggle('border-teal-500', !isApi);
+        document.getElementById('mode-card-backend').classList.toggle('border-teal-500', isApi);
+        document.getElementById('header-mode-badge').innerHTML = isApi
+          ? `<span class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span><span>متصل بالباك إند (FastAPI)</span>`
+          : `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>الفحص المحلي (100% داخل المتصفح)</span>`;
+      });
+    });
+
+    document.getElementById('btn-test-api').addEventListener('click', async () => {
+      const box = document.getElementById('api-status-box');
+      const url = `${state.settings.apiBaseUrl.replace(/\/$/, '')}/health`;
+      box.className = 'text-xs font-bold p-3 rounded-xl bg-slate-100 dark:bg-slate-800';
+      box.textContent = `جاري اختبار الاتصال بـ ${url}...`;
+      box.classList.remove('hidden');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json().catch(() => ({ status: 'ok' }));
+        box.className = 'text-xs font-bold p-3 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30';
+        box.textContent = `✅ الاتصال ناجح! استجابة الخادم: ${JSON.stringify(data)}`;
+      } catch (err) {
+        box.className = 'text-xs font-bold p-3 rounded-xl bg-rose-500/15 text-rose-500 border border-rose-500/30';
+        box.textContent = `❌ تعذر الاتصال (${err.message}). تأكد من تشغيل FastAPI وتفعيل CORS.`;
+      }
+    });
+
+    /*************************************************************************
+     * 13. INITIALIZATION
+     *************************************************************************/
+    loadPersistedData();
+    syncSettingsUI();
+    renderRulesGrid();
+    renderAllowlist();
+    renderHistoryTable();
+    updateDevSecOpsGenerators();
+  </script>
+</body>
+</html>
